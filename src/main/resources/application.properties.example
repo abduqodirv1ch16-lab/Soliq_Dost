@@ -1,0 +1,28 @@
+# ==========================================
+# SoliqDost - Namuna sozlamalar fayli
+# Ushbu fayldan nusxa olib application.properties yarating
+# ==========================================
+
+# PostgreSQL ulanish sozlamalari
+db.url=jdbc:postgresql://localhost:5432/soliq_dost
+db.username=postgres
+db.password=CHANGE_ME_LOCAL_PASSWORD
+db.driver=org.postgresql.Driver
+
+
+# JPA / Hibernate sozlamalari
+jpa.hibernate.ddl-auto=validate
+jpa.show-sql=false
+jpa.format-sql=true
+jpa.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# Flyway migratsiya sozlamalari
+flyway.enabled=true
+flyway.locations=classpath:db/migration
+flyway.baseline-on-migrate=true
+
+# Thymeleaf va xabarlar
+thymeleaf.prefix=/WEB-INF/templates/
+thymeleaf.suffix=.html
+thymeleaf.cache=false
+messages.basename=classpath:messages/messages
