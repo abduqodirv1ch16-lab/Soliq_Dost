@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="#{ledger.new.title}">Yangi yozuv</title>
+</head>
+<body>
+<h1 th:text="#{ledger.new.title}">Yangi yozuv</h1>
+
+<form th:action="@{/ledger/new}" method="post" th:object="${form}">
+  <input type="hidden" th:field="*{businessId}"/>
+
+  <div>
+    <label for="type" th:text="#{ledger.form.type}">Tur</label>
+    <select id="type" th:field="*{type}">
+      <option th:each="t : ${entryTypes}"
+              th:value="${t}"
+              th:text="#{${'ledger.type.' + t.name()}}"></option>
+    </select>
+    <div th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+  </div>
+
+  <div>
+    <label for="amount" th:text="#{ledger.form.amount}">Summa</label>
+    <input id="amount" type="number" step="0.01" min="0.01" th:field="*{amount}" required/>
+    <div th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+  </div>
+
+  <div>
+    <label for="categoryId" th:text="#{ledger.form.category}">Kategoriya</label>
+    <select id="categoryId" th:field="*{categoryId}" required>
+      <option value="">-- Tanlang --</option>
+      <option th:each="c : ${categories}"
+              th:value="${c.id}"
+              th:text="${c.name}"></option>
+    </select>
+    <div th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+  </div>
+
+  <div>
+    <label for="date" th:text="#{ledger.form.date}">Sana</label>
+    <input id="date" type="date" th:field="*{date}" required/>
+    <div th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></div>
+  </div>
+
+  <div>
+    <label for="note" th:text="#{ledger.form.note}">Izoh</label>
+    <input id="note" type="text" maxlength="500" th:field="*{note}"/>
+    <div th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+  </div>
+
+  <div>
+    <button type="submit" th:text="#{ledger.form.save}">Saqlash</button>
+    <a th:href="@{/ledger(businessId=${form.businessId})}" th:text="#{ledger.form.cancel}">Bekor qilish</a>
+  </div>
+</form>
+</body>
+</html>
