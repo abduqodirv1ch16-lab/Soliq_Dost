@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: #f3f5f9;
+            color: #1f2937;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px 28px;
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+        }
+        h1 { margin: 0 0 4px; font-size: 1.5rem; }
+        .subtitle { margin: 0 0 24px; color: #6b7280; font-size: 0.95rem; }
+        .field { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: inherit;
+        }
+        input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+        .alert {
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .alert p { margin: 0; }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            background: #2563eb;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .footer { margin: 20px 0 0; text-align: center; font-size: 0.9rem; color: #6b7280; }
+        .footer a { color: #2563eb; text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Kirish</h1>
+    <p class="subtitle">Soliq Do'st hisobingizga kiring</p>
+
+    <div class="alert alert-success" th:if="${successMessage}">
+        <p th:text="${successMessage}">Ro'yxatdan o'tdingiz</p>
+    </div>
+
+    <div class="alert alert-error" th:if="${param.error}">
+        <p>Foydalanuvchi nomi yoki parol noto'g'ri</p>
+    </div>
+
+    <form th:action="@{/auth/login}" method="post">
+        <div class="field">
+            <label for="username">Foydalanuvchi nomi</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus/>
+        </div>
+
+        <div class="field">
+            <label for="password">Parol</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required/>
+        </div>
+
+        <button type="submit">Kirish</button>
+    </form>
+
+    <p class="footer">Hisobingiz yo'qmi? <a th:href="@{/auth/register}">Ro'yxatdan o'tish</a></p>
+</div>
+</body>
+</html>

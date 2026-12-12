@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan o'tish</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: #f3f5f9;
+            color: #1f2937;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px 28px;
+            box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+        }
+        h1 { margin: 0 0 4px; font-size: 1.5rem; }
+        .subtitle { margin: 0 0 24px; color: #6b7280; font-size: 0.95rem; }
+        .field { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: inherit;
+        }
+        input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+        .hint { margin: -4px 0 16px; color: #6b7280; font-size: 0.85rem; }
+        .error { margin-top: 4px; color: #b91c1c; font-size: 0.85rem; }
+        .alert {
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 0.9rem;
+        }
+        .alert p { margin: 0; }
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            background: #2563eb;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .footer { margin: 20px 0 0; text-align: center; font-size: 0.9rem; color: #6b7280; }
+        .footer a { color: #2563eb; text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Ro'yxatdan o'tish</h1>
+    <p class="subtitle">Soliq Do'st hisobini yarating</p>
+
+    <form th:action="@{/auth/register}" method="post" th:object="${form}">
+
+        <div class="alert" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+
+        <div class="field">
+            <label for="username">Foydalanuvchi nomi</label>
+            <input id="username" type="text" autocomplete="username" th:field="*{username}"/>
+            <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        </div>
+
+        <div class="field">
+            <label for="fullName">To'liq ism</label>
+            <input id="fullName" type="text" autocomplete="name" th:field="*{fullName}"/>
+            <div class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+        </div>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" th:field="*{email}"/>
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+
+        <div class="field">
+            <label for="phone">Telefon</label>
+            <input id="phone" type="text" autocomplete="tel" placeholder="+998 90 123 45 67" th:field="*{phone}"/>
+            <div class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+        </div>
+        <p class="hint">Email yoki telefondan kamida bittasini kiriting.</p>
+
+        <div class="field">
+            <label for="password">Parol</label>
+            <input id="password" type="password" autocomplete="new-password" th:field="*{password}"/>
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <p class="hint">Kamida 10 belgi.</p>
+
+        <button type="submit">Ro'yxatdan o'tish</button>
+    </form>
+
+    <p class="footer">Hisobingiz bormi? <a th:href="@{/auth/login}">Kirish</a></p>
+</div>
+</body>
+</html>
