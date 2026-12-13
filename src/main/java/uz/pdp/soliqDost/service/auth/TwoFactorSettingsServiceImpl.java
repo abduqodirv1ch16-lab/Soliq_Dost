@@ -1,5 +1,6 @@
 package uz.pdp.soliqDost.service.auth;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.pdp.soliqDost.domain.entity.auth.User;
@@ -14,10 +15,12 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
 
     private final UserRepository userRepository;
     private final TwoFactorService twoFactorService;
+    private final PasswordEncoder passwordEncoder;
 
-    public TwoFactorSettingsServiceImpl(UserRepository userRepository, TwoFactorService twoFactorService) {
+    public TwoFactorSettingsServiceImpl(UserRepository userRepository, TwoFactorService twoFactorService, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.twoFactorService = twoFactorService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -32,8 +35,11 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
     }
 
     @Override
-    public void disable(Long userId) {
+    public void disable(Long userId, String currentPassword){
         User user = userRepository.findById(userId).orElseThrow();
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessRuleException("Parol noto'g'ri");
+        }
         user.setMfaEnabled(false);
         user.setMfaSecret(null);
         userRepository.save(user);
