@@ -38,4 +38,11 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
         user.setMfaSecret(null);
         userRepository.save(user);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isEnabled(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow();
+        return user.isMfaEnabled();
+    }
 }
