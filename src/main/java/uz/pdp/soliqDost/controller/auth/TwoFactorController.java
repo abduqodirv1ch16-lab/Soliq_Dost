@@ -51,7 +51,7 @@ public class TwoFactorController {
     }
 
     @PostMapping("/enable")
-    public String enable(@RequestParam String code,
+    public String enable(@RequestParam("code") String code,
                          HttpSession session,
                          RedirectAttributes redirectAttributes) {
         String secret = (String) session.getAttribute(PENDING_SECRET);
