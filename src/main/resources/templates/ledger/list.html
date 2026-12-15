@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{ledger.title}">Daftar</title>
+</head>
+<body>
+<h1 th:text="#{ledger.title}">Daftar</h1>
+
+<div th:if="${successMessage}" th:text="${successMessage}"></div>
+
+<div>
+    <a th:href="@{/ledger/new(businessId=${filter.businessId})}" th:text="#{ledger.new.title}">Yangi yozuv</a>
+</div>
+
+<form th:action="@{/ledger}" method="get" th:object="${filter}">
+    <label for="businessId" th:text="#{ledger.filter.businessId}">Biznes ID</label>
+    <input id="businessId" type="number" th:field="*{businessId}" required/>
+
+    <label for="fromDate" th:text="#{ledger.filter.fromDate}">Dan</label>
+    <input id="fromDate" type="date" th:field="*{fromDate}"/>
+
+    <label for="toDate" th:text="#{ledger.filter.toDate}">Gacha</label>
+    <input id="toDate" type="date" th:field="*{toDate}"/>
+
+    <label for="type" th:text="#{ledger.filter.type}">Tur</label>
+    <select id="type" th:field="*{type}">
+        <option value="">-- Barchasi --</option>
+        <option th:each="t : ${entryTypes}"
+                th:value="${t}"
+                th:text="#{${'ledger.type.' + t.name()}}"></option>
+    </select>
+
+    <label for="categoryId" th:text="#{ledger.filter.category}">Kategoriya</label>
+    <select id="categoryId" th:field="*{categoryId}">
+        <option value="">-- Barchasi --</option>
+        <option th:each="c : ${categories}"
+                th:value="${c.id}"
+                th:text="${c.name}"></option>
+    </select>
+
+    <button type="submit" th:text="#{ledger.filter.submit}">Filtrlash</button>
+    <a th:href="@{/ledger(businessId=${filter.businessId})}" th:text="#{ledger.filter.reset}">Tozalash</a>
+</form>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th th:text="#{ledger.table.date}">Sana</th>
+        <th th:text="#{ledger.table.type}">Tur</th>
+        <th th:text="#{ledger.table.category}">Kategoriya</th>
+        <th th:text="#{ledger.table.note}">Izoh</th>
+        <th th:text="#{ledger.table.amount}">Summa</th>
+        <th th:text="#{ledger.table.actions}">Amallar</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${transactionsPage.empty}">
+        <td colspan="6" th:text="#{ledger.table.empty}">Yozuvlar topilmadi</td>
+    </tr>
+    <tr th:each="tx : ${transactionsPage.content}">
+        <td th:text="${tx.date}"></td>
+        <td th:text="#{${'ledger.type.' + tx.type.name()}}"></td>
+        <td th:text="${tx.categoryName}"></td>
+        <td th:text="${tx.note}"></td>
+        <td th:text="${tx.amount}"></td>
+        <td>
+            <form th:action="@{/ledger/{id}/delete(id=${tx.id})}" method="post">
+                <input type="hidden" name="businessId" th:value="${tx.businessId}"/>
+                <button type="submit" th:text="#{ledger.action.delete}">O‘chirish</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div th:if="${transactionsPage.totalPages > 1}">
+    <span th:text="${(transactionsPage.number + 1) + ' / ' + transactionsPage.totalPages}"></span>
+
+    <a th:if="${transactionsPage.hasPrevious()}"
+       th:href="@{/ledger(businessId=${filter.businessId}, fromDate=${filter.fromDate}, toDate=${filter.toDate}, type=${filter.type}, categoryId=${filter.categoryId}, page=${transactionsPage.number - 1}, size=${transactionsPage.size})}">
+        Oldingi
+    </a>
+
+    <a th:if="${transactionsPage.hasNext()}"
+       th:href="@{/ledger(businessId=${filter.businessId}, fromDate=${filter.fromDate}, toDate=${filter.toDate}, type=${filter.type}, categoryId=${filter.categoryId}, page=${transactionsPage.number + 1}, size=${transactionsPage.size})}">
+        Keyingi
+    </a>
+</div>
+</body>
+</html>
