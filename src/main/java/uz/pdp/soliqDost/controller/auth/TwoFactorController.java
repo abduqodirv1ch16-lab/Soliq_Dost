@@ -69,4 +69,16 @@ public class TwoFactorController {
         }
         return PAGE;
     }
+
+    @PostMapping("/disable")
+    public String disable(@RequestParam("password") String password,
+                          RedirectAttributes redirectAttributes) {
+        try {
+            settingsService.disable(currentUser.requireId(), password);
+            redirectAttributes.addFlashAttribute("successMessage", "2 bosqichli tasdiq o'chirildi");
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return PAGE;
+    }
 }

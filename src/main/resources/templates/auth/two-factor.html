@@ -5,22 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>2 bosqichli tasdiq - SoliqDost</title>
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-            background: #f3f5f9; font-family: system-ui, sans-serif; color: #1f2937; }
-        .card { background: #fff; width: 100%; max-width: 420px; padding: 32px; border-radius: 14px;
-            box-shadow: 0 8px 30px rgba(0,0,0,.08); text-align: center; }
-        h1 { margin: 0 0 8px; font-size: 22px; }
-        p { color: #6b7280; font-size: 14px; line-height: 1.5; }
-        img { width: 200px; height: 200px; margin: 12px 0; }
-        .secret { font-family: monospace; background: #f3f5f9; padding: 8px; border-radius: 8px;
-            word-break: break-all; font-size: 13px; }
-        input { width: 100%; padding: 12px; font-size: 22px; letter-spacing: 8px; text-align: center;
-            border: 1px solid #d1d5db; border-radius: 8px; margin-top: 16px; }
-        button { width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 8px;
-            background: #2563eb; color: #fff; font-size: 16px; cursor: pointer; }
-        .ok { background: #dcfce7; color: #166534; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
-        .err { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f5f9;
+            font-family: system-ui, sans-serif;
+            color: #1f2937;
+        }
+
+        .card {
+            background: #fff;
+            width: 100%;
+            max-width: 420px;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 22px;
+        }
+
+        p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        img {
+            width: 200px;
+            height: 200px;
+            margin: 12px 0;
+        }
+
+        .secret {
+            font-family: monospace;
+            background: #f3f5f9;
+            padding: 8px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 13px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 22px;
+            letter-spacing: 8px;
+            text-align: center;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+
+        input.pw {
+            font-size: 16px;
+            letter-spacing: normal;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .ok {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .err {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
     </style>
 </head>
 <body>
@@ -29,10 +110,6 @@
 
     <div class="ok" th:if="${successMessage}" th:text="${successMessage}"></div>
     <div class="err" th:if="${errorMessage}" th:text="${errorMessage}"></div>
-
-    <div th:if="${enabled}">
-        <p>2 bosqichli tasdiq yoqilgan. Hisobingiz qo'shimcha himoyalangan.</p>
-    </div>
 
     <div th:unless="${enabled}">
         <p>1. Telefoningizda Google Authenticator ilovasini oching va QR kodni skanerlang.</p>
@@ -45,6 +122,15 @@
             <input type="text" name="code" inputmode="numeric" maxlength="6"
                    autocomplete="one-time-code" placeholder="000000" required>
             <button type="submit">Yoqish</button>
+        </form>
+    </div>
+    <div th:if="${enabled}">
+        <p>2 bosqichli tasdiq yoqilgan. Hisobingiz qo'shimcha himoyalangan.</p>
+        <p>O'chirish uchun joriy parolingizni kiriting:</p>
+        <form th:action="@{/profile/security/2fa/disable}" method="post">
+            <input class="pw" type="password" name="password"
+                   autocomplete="current-password" placeholder="Parol" required>
+            <button type="submit">O'chirish</button>
         </form>
     </div>
 </div>
