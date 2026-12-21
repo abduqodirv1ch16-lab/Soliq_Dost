@@ -61,6 +61,7 @@ public class DatabaseConfig {
                 .schemas(schema)
                 .locations(location)
                 .baselineOnMigrate(true)
+                .outOfOrder(true)
                 .load();
     }
 
