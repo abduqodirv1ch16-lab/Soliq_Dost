@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="#{calendar.title}">Soliq kalendari</title>
+  <style>
+    .scroll { overflow-x: auto; }
+    table.month { border-collapse: collapse; width: 100%; min-width: 560px; table-layout: fixed; }
+    table.month th, table.month td { border: 1px solid #ccc; padding: 4px; vertical-align: top; height: 64px; }
+    table.month td.other { background: #f4f4f4; color: #888; }
+    .dl { background: #e3f2fd; margin-top: 3px; padding: 0 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+<h1 th:text="#{calendar.title}">Soliq kalendari</h1>
+<p th:text="#{common.notAdvice}">Bu rasmiy maslahat emas.</p>
+<p>
+  <a th:href="@{/calendar(view='list',businessId=${businessId})}" th:text="#{calendar.view.list}">Ro'yxat</a> |
+  <a th:href="@{/calendar(view='month',businessId=${businessId})}" th:text="#{calendar.view.month}">Oy ko'rinishi</a>
+</p>
+
+<div th:if="${view == 'list'}">
+  <p th:if="${#lists.isEmpty(items)}" th:text="#{calendar.empty}">Muddatlar topilmadi</p>
+  <ul>
+    <li th:each="d : ${items}">
+      <strong th:text="${#temporals.format(d.dueDate(), 'dd.MM.yyyy')}">01.01.2027</strong>
+      <span th:text="${d.title()}">Nomi</span>
+      (<em th:text="${d.regime()}">rejim</em>)
+    </li>
+  </ul>
+</div>
+
+<div th:if="${view == 'month'}">
+  <h2>
+    <a th:href="@{/calendar(view='month',month=${prevMonth},businessId=${businessId})}">&laquo;</a>
+    <span th:text="${monthView.month()}">2027-01</span>
+    <a th:href="@{/calendar(view='month',month=${nextMonth},businessId=${businessId})}">&raquo;</a>
+  </h2>
+  <div class="scroll">
+    <table class="month">
+      <thead>
+      <tr>
+        <th th:text="#{calendar.dow.1}">Du</th><th th:text="#{calendar.dow.2}">Se</th>
+        <th th:text="#{calendar.dow.3}">Ch</th><th th:text="#{calendar.dow.4}">Pa</th>
+        <th th:text="#{calendar.dow.5}">Ju</th><th th:text="#{calendar.dow.6}">Sh</th>
+        <th th:text="#{calendar.dow.7}">Ya</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="week : ${monthView.weeks()}">
+        <td th:each="cell : ${week}" th:classappend="${cell.inMonth()} ? '' : 'other'">
+          <div th:text="${cell.date().dayOfMonth}">1</div>
+          <div class="dl" th:each="d : ${cell.items()}" th:text="${d.title()}">Muddat</div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

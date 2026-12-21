@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="#{calendar.admin.title}">Soliq muddatlari</title>
+</head>
+<body>
+<h1 th:text="#{calendar.admin.title}">Soliq muddatlari</h1>
+<p th:if="${flash}" th:text="#{${flash}}">Saqlandi</p>
+<p><a th:href="@{/admin/deadlines/new}" th:text="#{calendar.admin.add}">Yangi muddat</a></p>
+<ul>
+  <li th:each="d : ${items}">
+    <strong th:text="${#temporals.format(d.dueDate(), 'dd.MM.yyyy')}">01.01.2027</strong>
+    <span th:text="${d.title()}">Nomi</span>
+    (<em th:text="${d.regime()}">rejim</em>)
+  </li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="#{calendar.admin.add}">Yangi muddat</title>
+</head>
+<body>
+<h1 th:text="#{calendar.admin.add}">Yangi muddat</h1>
+<p th:text="#{calendar.admin.source}">Sanani faqat rasmiy manbadan kiriting.</p>
+
+<form th:action="@{/admin/deadlines/new}" method="post" th:object="${form}">
+  <div>
+    <label for="title" th:text="#{calendar.field.title}">Nomi</label>
+    <input id="title" type="text" maxlength="200" th:field="*{title}"/>
+    <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+  </div>
+  <div>
+    <label for="dueDate" th:text="#{calendar.field.dueDate}">Oxirgi sana</label>
+    <input id="dueDate" type="date" th:field="*{dueDate}"/>
+    <div th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}"></div>
+  </div>
+  <div>
+    <label for="regime" th:text="#{calendar.field.regime}">Soliq rejimi</label>
+    <input id="regime" type="text" maxlength="40" th:field="*{regime}"/>
+    <div th:if="${#fields.hasErrors('regime')}" th:errors="*{regime}"></div>
+  </div>
+  <div>
+    <button type="submit" th:text="#{common.save}">Saqlash</button>
+    <a th:href="@{/admin/deadlines}" th:text="#{common.cancel}">Bekor qilish</a>
+  </div>
+</form>
+</body>
+</html>
