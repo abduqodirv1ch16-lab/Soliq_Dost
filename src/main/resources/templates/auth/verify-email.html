@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title>Emailni tasdiqlash</title>
+</head>
+
+<body>
+
+<h2>Email manzilingizni tasdiqlang</h2>
+
+<p>Email manzilingizni tasdiqlash uchun quyidagi tugmani bosing.</p>
+
+<form th:action="@{/profile/email/verify/{token}(token=${token})}" method="post">
+
+    <button type="submit">Emailni tasdiqlash</button>
+
+</form>
+
+<a th:href="@{/profile/email}">Ortga qaytish</a>
+
+</body>
+</html>

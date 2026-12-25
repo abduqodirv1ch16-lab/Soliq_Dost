@@ -1,0 +1,12 @@
+CREATE TABLE email_verification_tokens (
+id BIGSERIAL PRIMARY KEY,
+user_id BIGINT NOT NULL REFERENCES users(id),
+email VARCHAR(255) NOT NULL,
+token_hash VARCHAR(64) NOT NULL UNIQUE,
+expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+used_at TIMESTAMP WITH TIME ZONE,
+created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_email_verification_tokens_user_id ON email_verification_tokens(user_id);

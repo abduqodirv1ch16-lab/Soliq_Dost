@@ -51,4 +51,8 @@ public class User extends BaseEntity {
 
     @Column(name = "locked_until")
     private OffsetDateTime lockedUntil;
+
+    @Column(name = "email_verified_at")
+    private OffsetDateTime emailVerifiedAt;
+
 }

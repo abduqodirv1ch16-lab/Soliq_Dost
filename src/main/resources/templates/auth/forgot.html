@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Parolni tiklash</title>
+</head>
+
+<body>
+
+<h2>Parolni unutdingizmi?</h2>
+
+<p>Email manzilingizni kiriting.</p>
+
+<p th:if="${successMessage}" th:text="${successMessage}"></p>
+
+<form th:action="@{/auth/forgot}" th:object="${form}" method="post">
+
+    <label for="email">Email</label>
+
+    <input id="email" type="email" th:field="*{email}" required>
+
+    <p th:errors="*{email}"></p>
+
+    <button type="submit">Havolani yuborish</button>
+
+</form>
+
+<a th:href="@{/auth/login}">Kirish sahifasiga qaytish</a>
+
+</body>
+</html>

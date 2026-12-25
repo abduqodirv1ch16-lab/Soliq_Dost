@@ -23,7 +23,7 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
 
     @Override
     public void loginFailed(String username) {
-        userRepository.findByUsername(username).ifPresent(user -> {
+        userRepository.findByUsernameForUpdate(username).ifPresent(user -> {
             OffsetDateTime now = OffsetDateTime.now();
             if (user.getLockedUntil() != null && user.getLockedUntil().isBefore(now)) {
                 user.setFailedAttempts(0);

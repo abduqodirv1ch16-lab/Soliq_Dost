@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title>Yangi parol</title>
+</head>
+
+<body>
+
+<h2>Yangi parol o'rnating</h2>
+
+<form th:action="@{/auth/reset/{token}(token=${token})}" th:object="${form}" method="post">
+
+    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+
+    <label for="password">Yangi parol</label>
+
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+
+    <p th:errors="*{password}"></p>
+
+    <label for="confirmPassword">
+        Parolni tasdiqlang
+    </label>
+
+    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+
+    <p th:errors="*{confirmPassword}"></p>
+
+    <button type="submit">Parolni yangilash</button>
+
+</form>
+
+</body>
+</html>

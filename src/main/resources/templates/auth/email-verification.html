@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Emailni tasdiqlash</title>
+</head>
+
+<body>
+
+<h2>Email manzilingiz</h2>
+
+<p th:if="${successMessage}" th:text="${successMessage}" style="color: green;"></p>
+
+<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
+
+<div th:if="${verification.email() != null}">
+
+    <p>
+        Email:
+        <strong th:text="${verification.email()}"></strong>
+    </p>
+
+    <p th:if="${verification.verified()}" style="color: green;">Email manzilingiz tasdiqlangan</p>
+
+    <div th:unless="${verification.verified()}">
+
+        <p style="color: orange;">Email manzilingiz hali tasdiqlanmagan</p>
+
+        <form th:action="@{/profile/email/send}" method="post">
+
+            <button type="submit">Tasdiqlash havolasini yuborish</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div th:if="${verification.email() == null}">
+    <p>Hisobingizga email manzili biriktirilmagan.</p>
+</div>
+
+<a th:href="@{/}">Bosh sahifaga qaytish</a>
+
+</body>
+</html>
