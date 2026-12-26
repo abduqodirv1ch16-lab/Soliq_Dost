@@ -19,6 +19,7 @@ public class AuthUser implements UserDetails, AuthenticatedUser {
     private final Role role;
     private final boolean enabled;
     private final OffsetDateTime lockedUntil;
+    private final boolean mfaEnabled;
 
     public AuthUser(User user){
         this.id = user.getId();
@@ -27,6 +28,7 @@ public class AuthUser implements UserDetails, AuthenticatedUser {
         this.role = user.getRole();
         this.enabled = user.isEnabled();
         this.lockedUntil = user.getLockedUntil();
+        this.mfaEnabled = user.isMfaEnabled();
     }
 
 
@@ -61,5 +63,13 @@ public class AuthUser implements UserDetails, AuthenticatedUser {
     @Override
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public boolean isMfaEnabled() {
+        return mfaEnabled;
+    }
+
+    public boolean isMfaRequired() {
+        return role == Role.ADMIN || role == Role.ACCOUNTANT;
     }
 }

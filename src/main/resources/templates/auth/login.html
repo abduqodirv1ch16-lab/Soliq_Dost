@@ -79,6 +79,10 @@
         <p>Foydalanuvchi nomi yoki parol noto'g'ri</p>
     </div>
 
+    <div class="alert alert-error" th:if="${param.mfaRequired}">
+        <p>Hisobingiz uchun 2 bosqichli tasdiqlash majburiy. Iltimos, administrator bilan bog'laning.</p>
+    </div>
+
     <form th:action="@{/auth/login}" method="post">
         <div class="field">
             <label for="username">Foydalanuvchi nomi</label>

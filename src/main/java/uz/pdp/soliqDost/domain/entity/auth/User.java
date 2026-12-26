@@ -46,6 +46,9 @@ public class User extends BaseEntity {
     @Column(name = "mfa_secret")
     private String mfaSecret;
 
+    @Column(name = "mfa_last_used_step")
+    private Long mfaLastUsedStep;
+
     @Column(name = "failed_attempts")
     private int failedAttempts = 0;
 
