@@ -14,6 +14,7 @@ import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import uz.pdp.soliqDost.service.auth.AuthUser;
@@ -22,6 +23,7 @@ import uz.pdp.soliqDost.service.auth.LoginSuccessHandler;
 import uz.pdp.soliqDost.service.auth.api.TwoFactorSettingsService;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -119,6 +121,7 @@ public class TwoFactorLoginController {
             contextRepository.saveContext(context, request, response);
 
             requestCache.removeRequest(request, response);
+            request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.forLanguageTag(freshUser.getLocale()));
             return "redirect:/";
         }
     }

@@ -11,6 +11,8 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import java.util.Locale;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -52,21 +54,16 @@ public class LoginSuccessHandler
         session.removeAttribute(ATTEMPTS);
 
         if (user.isMfaRequired() && !user.isMfaEnabled()) {
-
             clearAuthentication(request, response);
-
             session.invalidate();
-
             response.sendRedirect(request.getContextPath()
                     + "/auth/login?mfaRequired");
-
             return;
         }
 
         if (!user.isMfaEnabled()) {
-
+            request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.forLanguageTag(user.getLocale()));
             defaultHandler.onAuthenticationSuccess(request, response, authentication);
-
             return;
         }
 

@@ -1,5 +1,6 @@
 package uz.pdp.soliqDost.service.auth;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,21 +10,16 @@ import uz.pdp.soliqDost.exception.BusinessRuleException;
 import uz.pdp.soliqDost.repository.auth.UserRepository;
 import uz.pdp.soliqDost.service.auth.api.AuthService;
 
+import java.util.Locale;
+
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final PasswordPolicy passwordPolicy;
-
-    public AuthServiceImpl(UserRepository userRepository,
-                           PasswordEncoder passwordEncoder,
-                           PasswordPolicy passwordPolicy) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.passwordPolicy = passwordPolicy;
-    }
 
     @Override
     public void register(RegisterForm form) {
@@ -35,7 +31,7 @@ public class AuthServiceImpl implements AuthService {
         String username = form.getUsername().trim();
 
         if (email != null) {
-            email = email.toLowerCase();
+            email = email.toLowerCase(Locale.ROOT);
         }
 
         if (email == null && phone == null) {

@@ -1,5 +1,6 @@
 package uz.pdp.soliqDost.service.auth;
 
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -19,7 +20,10 @@ public class AuthUser implements UserDetails, AuthenticatedUser {
     private final Role role;
     private final boolean enabled;
     private final OffsetDateTime lockedUntil;
+    @Getter
     private final boolean mfaEnabled;
+    @Getter
+    private final String locale;
 
     public AuthUser(User user){
         this.id = user.getId();
@@ -29,6 +33,7 @@ public class AuthUser implements UserDetails, AuthenticatedUser {
         this.enabled = user.isEnabled();
         this.lockedUntil = user.getLockedUntil();
         this.mfaEnabled = user.isMfaEnabled();
+        this.locale = user.getLocale();
     }
 
 
@@ -63,10 +68,6 @@ public class AuthUser implements UserDetails, AuthenticatedUser {
     @Override
     public boolean isEnabled() {
         return enabled;
-    }
-
-    public boolean isMfaEnabled() {
-        return mfaEnabled;
     }
 
     public boolean isMfaRequired() {

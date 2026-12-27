@@ -42,7 +42,7 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
 
     @Override
     public void loginSucceeded(String username) {
-        userRepository.findByUsername(username).ifPresent(user -> {
+        userRepository.findByUsernameForUpdate(username).ifPresent(user -> {
             user.setFailedAttempts(0);
             user.setLockedUntil(null);
             userRepository.save(user);

@@ -35,7 +35,7 @@ public class MfaSecretCipher {
 
     public MfaSecretCipher(@Value("${SOLIQDOST_MFA_KEY}") String base64Key) {
 
-        byte[] keyBytes = Base64.getDecoder().decode(base64Key);
+        byte[] keyBytes = Base64.getDecoder().decode(base64Key.trim());
         if (keyBytes.length != 32) {throw new IllegalStateException("MFA shifrlash kaliti noto'g'ri");}
         this.key = new SecretKeySpec(keyBytes, "AES");
     }
