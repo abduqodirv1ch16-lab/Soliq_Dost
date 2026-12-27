@@ -67,9 +67,9 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     @Transactional(readOnly = true)
     public EmailVerificationStatusDto getStatus(Long userId) {
 
-        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
 
-        if (!user.isEnabled()) {throw new BusinessRuleException("Hisob faol emas");}
+        if (!user.isEnabled()) {throw new BusinessRuleException(AuthMessages.text("auth.error.account.inactive"));}
 
         return new EmailVerificationStatusDto(user.getEmail(), user.getEmailVerifiedAt() != null);
     }
@@ -77,14 +77,14 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     @Override
     public void requestVerification(Long userId) {
 
-        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
 
         if (!user.isEnabled()) {
-            throw new BusinessRuleException("Hisob faol emas");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.account.inactive"));
         }
 
         if (user.getEmail() == null || user.getEmail().isBlank()) {
-            throw new BusinessRuleException("Hisobingizga email manzili biriktirilmagan");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.email.missing"));
         }
 
         if (user.getEmailVerifiedAt() != null) {
@@ -96,7 +96,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
                         .isAfter(Instant.now().minusSeconds(REQUEST_INTERVAL_SECONDS))).orElse(false);
 
         if (recentlyRequested) {
-            throw new BusinessRuleException("Yangi havola so'rashdan oldin biroz kuting");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.email.wait"));
         }
 
         invalidateTokens(userId);
@@ -161,6 +161,6 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     private BusinessRuleException invalidToken() {
 
-        return new BusinessRuleException("Tasdiqlash havolasi yaroqsiz yoki amal qilish muddati tugagan");
+        return new BusinessRuleException(AuthMessages.text("auth.error.email.token"));
     }
 }

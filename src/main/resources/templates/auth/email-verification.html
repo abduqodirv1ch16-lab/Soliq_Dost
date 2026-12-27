@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 
 <head>
     <meta charset="UTF-8">
-    <title>Emailni tasdiqlash</title>
+    <title th:text="${@authMessages.message('auth.ui.email.verify')}">Emailni tasdiqlash</title>
 </head>
 
 <body>
 
-<h2>Email manzilingiz</h2>
+<h2 th:text="${@authMessages.message('auth.ui.email.title')}">Email manzilingiz</h2>
 
 <p th:if="${successMessage}" th:text="${successMessage}" style="color: green;"></p>
 
@@ -21,15 +21,15 @@
         <strong th:text="${verification.email()}"></strong>
     </p>
 
-    <p th:if="${verification.verified()}" style="color: green;">Email manzilingiz tasdiqlangan</p>
+    <p th:if="${verification.verified()}" style="color: green;" th:text="${@authMessages.message('auth.ui.email.verified.full')}">Email manzilingiz tasdiqlangan</p>
 
     <div th:unless="${verification.verified()}">
 
-        <p style="color: orange;">Email manzilingiz hali tasdiqlanmagan</p>
+        <p style="color: orange;" th:text="${@authMessages.message('auth.ui.email.unverified.full')}">Email manzilingiz hali tasdiqlanmagan</p>
 
         <form th:action="@{/profile/email/send}" method="post">
 
-            <button type="submit">Tasdiqlash havolasini yuborish</button>
+            <button type="submit" th:text="${@authMessages.message('auth.ui.email.send')}">Tasdiqlash havolasini yuborish</button>
 
         </form>
 
@@ -38,10 +38,10 @@
 </div>
 
 <div th:if="${verification.email() == null}">
-    <p>Hisobingizga email manzili biriktirilmagan.</p>
+    <p th:text="${@authMessages.message('auth.ui.email.no')}">Hisobingizga email manzili biriktirilmagan.</p>
 </div>
 
-<a th:href="@{/}">Bosh sahifaga qaytish</a>
+<a th:href="@{/}" th:text="${@authMessages.message('auth.ui.home.back')}">Bosh sahifaga qaytish</a>
 
 </body>
 </html>

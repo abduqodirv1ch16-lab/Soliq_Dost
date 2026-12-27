@@ -15,19 +15,19 @@ public class PasswordPolicy {
 
         if (password == null || password.isBlank()) {
             throw new BusinessRuleException(
-                    "Parol kiritilishi shart"
+                    AuthMessages.text("auth.error.password.required")
             );
         }
 
         if (password.length() < MIN_LENGTH) {
             throw new BusinessRuleException(
-                    "Parol kamida 10 ta belgidan iborat bo'lishi kerak"
+                    AuthMessages.text("auth.error.password.min")
             );
         }
 
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
             throw new BusinessRuleException(
-                    "Parol juda uzun. Iltimos, qisqaroq parol kiriting"
+                    AuthMessages.text("auth.error.password.long")
             );
         }
     }

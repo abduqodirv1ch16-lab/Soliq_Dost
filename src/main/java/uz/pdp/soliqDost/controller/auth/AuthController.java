@@ -1,5 +1,7 @@
 package uz.pdp.soliqDost.controller.auth;
 
+import uz.pdp.soliqDost.service.auth.AuthMessages;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,16 +35,18 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Validated(ValidationOrder.Sequence.class) @ModelAttribute("form") RegisterForm form, BindingResult result, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
+            form.setPassword(null);
             return "auth/register";
         }
         try {
                 authService.register(form);
         }catch (BusinessRuleException b) {
             result.reject("register.failed", b.getMessage());
+            form.setPassword(null);
             return "auth/register";
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "Ro'yxatdan o'tdingiz. Endi tizimga kiring");
+        redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.register"));
         return "redirect:/auth/login";
     }
 

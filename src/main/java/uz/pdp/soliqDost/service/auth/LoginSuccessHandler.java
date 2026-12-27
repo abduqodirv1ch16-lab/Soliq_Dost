@@ -35,10 +35,14 @@ public class LoginSuccessHandler
         implements AuthenticationSuccessHandler {
 
     public static final String PENDING_2FA = "pending2faAuthentication";
+    public static final String REQUIRED_MFA_SECRET = "requiredMfaSetupSecret";
     public static final String ATTEMPTS = "pending2faAttempts";
     private final HttpSessionSecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
     private final SavedRequestAwareAuthenticationSuccessHandler defaultHandler = new SavedRequestAwareAuthenticationSuccessHandler();
-    public LoginSuccessHandler() {
+    private final AuthSessionAudit authSessionAudit;
+
+    public LoginSuccessHandler(AuthSessionAudit authSessionAudit) {
+        this.authSessionAudit = authSessionAudit;
         defaultHandler.setDefaultTargetUrl("/");
         defaultHandler.setAlwaysUseDefaultTargetUrl(false);
     }
@@ -52,17 +56,19 @@ public class LoginSuccessHandler
         HttpSession session = request.getSession();
         session.removeAttribute(PENDING_2FA);
         session.removeAttribute(ATTEMPTS);
+        session.removeAttribute(REQUIRED_MFA_SECRET);
 
         if (user.isMfaRequired() && !user.isMfaEnabled()) {
+            // Imtiyozli hisob parolni tasdiqladi, ammo to'liq ruxsat hali berilmaydi.
+            session.setAttribute(PENDING_2FA, new PendingLogin(user, Instant.now().plusSeconds(300)));
             clearAuthentication(request, response);
-            session.invalidate();
-            response.sendRedirect(request.getContextPath()
-                    + "/auth/login?mfaRequired");
+            response.sendRedirect(request.getContextPath() + "/auth/2fa/setup");
             return;
         }
 
         if (!user.isMfaEnabled()) {
             request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.forLanguageTag(user.getLocale()));
+            authSessionAudit.login(user.getId(), request.getRemoteAddr());
             defaultHandler.onAuthenticationSuccess(request, response, authentication);
             return;
         }

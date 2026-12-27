@@ -1,32 +1,32 @@
 <!DOCTYPE html>
-<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 
 <head>
     <meta charset="UTF-8">
-    <title>Parolni tiklash</title>
+    <title th:text="${@authMessages.message('auth.ui.reset.title')}">Parolni tiklash</title>
 </head>
 
 <body>
 
-<h2>Parolni unutdingizmi?</h2>
+<h2 th:text="${@authMessages.message('auth.ui.forgot.question')}">Parolni unutdingizmi?</h2>
 
-<p>Email manzilingizni kiriting.</p>
+<p th:text="${@authMessages.message('auth.ui.email.enter')}">Email manzilingizni kiriting.</p>
 
 <p th:if="${successMessage}" th:text="${successMessage}"></p>
 
 <form th:action="@{/auth/forgot}" th:object="${form}" method="post">
 
-    <label for="email">Email</label>
+    <label for="email" th:text="${@authMessages.message('auth.ui.email')}">Email</label>
 
     <input id="email" type="email" th:field="*{email}" required>
 
-    <p th:errors="*{email}"></p>
+    <p th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'email')}"></p>
 
-    <button type="submit">Havolani yuborish</button>
+    <button type="submit" th:text="${@authMessages.message('auth.ui.reset.send')}">Havolani yuborish</button>
 
 </form>
 
-<a th:href="@{/auth/login}">Kirish sahifasiga qaytish</a>
+<a th:href="@{/auth/login}" th:text="${@authMessages.message('auth.ui.login.back')}">Kirish sahifasiga qaytish</a>
 
 </body>
 </html>

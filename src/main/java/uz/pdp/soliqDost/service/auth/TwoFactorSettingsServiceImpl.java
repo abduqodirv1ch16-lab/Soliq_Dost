@@ -12,6 +12,7 @@ import uz.pdp.soliqDost.repository.auth.UserRepository;
 import uz.pdp.soliqDost.service.auth.api.TwoFactorService;
 import uz.pdp.soliqDost.service.auth.api.TwoFactorSettingsService;
 
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.OptionalLong;
@@ -57,7 +58,7 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
         User user = findLockedUser(userId);
         checkPassword(user, currentPassword);
 
-        if (user.isMfaEnabled()) {throw new BusinessRuleException("2 bosqichli tasdiq allaqachon yoqilgan");}
+        if (user.isMfaEnabled()) {throw new BusinessRuleException(AuthMessages.text("auth.error.mfa.enabled"));}
 
         OptionalLong step = twoFactorService.findMatchingTimeStep(secret, code);
 
@@ -78,7 +79,7 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
         User user = findLockedUser(userId);
 
         if (requiresMfa(user)) {throw new BusinessRuleException(
-                "Sizning hisobingiz uchun 2 bosqichli tasdiq majburiy"
+                AuthMessages.text("auth.error.mfa.required")
         );
         }
 
@@ -107,14 +108,14 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
     @Transactional(readOnly = true)
     public boolean isEnabled(Long userId) {
 
-        return userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi")).isMfaEnabled();
+        return userRepository.findById(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound"))).isMfaEnabled();
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean isRequired(Long userId) {
 
-        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
         return requiresMfa(user);
     }
 
@@ -174,23 +175,23 @@ public class TwoFactorSettingsServiceImpl implements TwoFactorSettingsService {
 
     private User findLockedUser(Long userId) {
 
-        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
 
-        if (!user.isEnabled()) {throw new BusinessRuleException("Hisob faol emas");}
+        if (!user.isEnabled()) {throw new BusinessRuleException(AuthMessages.text("auth.error.account.inactive"));}
 
         return user;
     }
 
     private void checkPassword(User user, String currentPassword) {
 
-        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+        if (currentPassword == null || currentPassword.isBlank() || currentPassword.getBytes(StandardCharsets.UTF_8).length > 72 || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
 
-            throw new BusinessRuleException("Parol noto'g'ri");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.password.invalid.alt"));
         }
     }
 
     private BusinessRuleException invalidCode() {
 
-        return new BusinessRuleException("Kod noto'g'ri, eskirgan yoki avval ishlatilgan");
+        return new BusinessRuleException(AuthMessages.text("auth.error.mfa.code"));
     }
 }

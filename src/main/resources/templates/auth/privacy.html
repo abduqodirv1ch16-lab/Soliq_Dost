@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
+<!--/*@thymesVar id="privacyForm" type="uz.pdp.soliqDost.dto.auth.PrivacyRequestForm"*/-->
+<!--/*@thymesVar id="requests" type="java.util.List<uz.pdp.soliqDost.dto.auth.PrivacyRequestDto>"*/-->
+<!--/*@thymesVar id="successCode" type="java.lang.String"*/-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${@authMessages.message('auth.privacy.title')}">Shaxsiy ma'lumotlar - SoliqDost</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 32px 16px; background: #f3f5f9; color: #1f2937; font-family: system-ui, sans-serif; }
+        .card { max-width: 620px; background: white; padding: 28px; border-radius: 14px; margin: auto; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+        h1 { margin: 0 0 16px; }
+        h2 { font-size: 19px; margin: 20px 0 8px; }
+        label { display: block; font-weight: 600; margin: 14px 0 8px; }
+        input, button { width: 100%; padding: 12px; border-radius: 8px; font: inherit; }
+        input { border: 1px solid #cbd5e1; }
+        button { border: 0; background: #2563eb; color: white; cursor: pointer; margin-top: 8px; }
+        button.danger { background: #b91c1c; }
+        .help { color: #64748b; font-size: 14px; }
+        .error { color: #b91c1c; }
+        .success { padding: 12px; background: #dcfce7; border-radius: 8px; color: #166534; }
+        hr { border: 0; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+        .request { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
+        .request span { display: block; }
+        a { color: #2563eb; }
+        .links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 24px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1 th:text="${@authMessages.message('auth.privacy.title')}">Shaxsiy ma'lumotlar</h1>
+    <p class="success" th:if="${successCode != null}" th:text="${@authMessages.message(successCode)}"></p>
+
+    <form th:action="@{/profile/privacy}" th:object="${privacyForm}" method="post">
+        <div class="error" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+        </div>
+        <label for="currentPassword" th:text="${@authMessages.message('auth.privacy.password')}">Joriy parol</label>
+        <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" maxlength="72" required>
+        <p class="error" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.privacyForm'), 'currentPassword')}"></p>
+        <p class="help" th:text="${@authMessages.message('auth.privacy.confirm.help')}">Har bir amalni joriy parolingiz bilan tasdiqlang.</p>
+
+        <h2 th:text="${@authMessages.message('auth.privacy.download.title')}">Profil ma'lumotlarini yuklab olish</h2>
+        <p class="help" th:text="${@authMessages.message('auth.privacy.download.help')}">Ism, username, aloqa ma'lumotlari va hisob sozlamalari JSON fayl sifatida beriladi.</p>
+        <button type="submit" name="action" value="download-profile" th:text="${@authMessages.message('auth.privacy.download.button')}">JSON faylni yuklab olish</button>
+
+        <hr>
+        <h2 th:text="${@authMessages.message('auth.privacy.export.title')}">To'liq ma'lumotlar eksporti</h2>
+        <p class="help" th:text="${@authMessages.message('auth.privacy.export.help')}">Barcha modullardagi shaxsiy ma'lumotlaringizni eksport qilish uchun so'rov qoldiring.</p>
+        <button type="submit" name="action" value="request-export" th:text="${@authMessages.message('auth.privacy.export.button')}">Eksport so'rovini yuborish</button>
+
+        <hr>
+        <h2 th:text="${@authMessages.message('auth.privacy.delete.title')}">Hisobni o'chirish</h2>
+        <p class="help" th:text="${@authMessages.message('auth.privacy.delete.help')}">Bu tugma hisobni darhol o'chirmaydi. So'rov moliyaviy yozuvlar bilan bog'liqlikni tekshirish uchun saqlanadi.</p>
+        <button class="danger" type="submit" name="action" value="delete" th:text="${@authMessages.message('auth.privacy.delete.button')}">Hisobni o'chirishni so'rash</button>
+    </form>
+
+    <hr>
+    <h2 th:text="${@authMessages.message('auth.privacy.history')}">Oxirgi so'rovlar</h2>
+    <p th:if="${#lists.isEmpty(requests)}" th:text="${@authMessages.message('auth.privacy.empty')}">Hali so'rov mavjud emas.</p>
+    <div class="request" th:each="item : ${requests}">
+        <strong th:text="${@authMessages.message('auth.privacy.type.' + item.type().name())}"></strong>
+        <span th:text="${@authMessages.message('auth.privacy.status.' + item.status().name())}"></span>
+        <span class="help" th:text="${item.createdAt()}"></span>
+    </div>
+    <div class="links">
+        <a th:href="@{/profile}" th:text="${@authMessages.message('auth.privacy.back')}">Profilga qaytish</a>
+        <a th:href="@{/profile/security}" th:text="${@authMessages.message('auth.privacy.security')}">Hisob xavfsizligi</a>
+    </div>
+</div>
+</body>
+</html>

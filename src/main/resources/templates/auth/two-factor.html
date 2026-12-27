@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>2 bosqichli tasdiq - SoliqDost</title>
+    <title th:text="${@authMessages.message('auth.ui.mfa.short')}">2 bosqichli tasdiq - SoliqDost</title>
     <style>
         * {
             box-sizing: border-box;
@@ -106,38 +106,38 @@
 </head>
 <body>
 <div class="card">
-    <h1>2 bosqichli tasdiq</h1>
+    <h1 th:text="${@authMessages.message('auth.ui.mfa.short')}">2 bosqichli tasdiq</h1>
 
     <div class="ok" th:if="${successMessage}" th:text="${successMessage}"></div>
     <div class="err" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
     <div th:unless="${enabled}">
-        <p>1. Telefoningizda Google Authenticator ilovasini oching va QR kodni skanerlang.</p>
+        <p th:text="${@authMessages.message('auth.ui.mfa.scan')}">1. Telefoningizda Google Authenticator ilovasini oching va QR kodni skanerlang.</p>
         <img th:src="${qrCode}" alt="QR kod">
-        <p>Skanerlay olmasangiz, kalitni qo'lda kiriting:</p>
+        <p th:text="${@authMessages.message('auth.ui.mfa.manual')}">Skanerlay olmasangiz, kalitni qo'lda kiriting:</p>
         <div class="secret" th:text="${secret}"></div>
 
-        <p>2. Joriy parolingizni va ilovadagi 6 xonali kodni kiriting:</p>
+        <p th:text="${@authMessages.message('auth.ui.mfa.enter')}">2. Joriy parolingizni va ilovadagi 6 xonali kodni kiriting:</p>
         <form th:action="@{/profile/security/2fa/enable}" method="post">
-            <input class="pw" type="password" name="password" autocomplete="current-password" placeholder="Joriy parol" required>
+            <input class="pw" type="password" name="password" autocomplete="current-password" placeholder="Joriy parol" th:placeholder="${@authMessages.message('auth.ui.current.password')}" required>
             <input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
-            <button type="submit">Yoqish</button>
+            <button type="submit" th:text="${@authMessages.message('auth.ui.enable')}">Yoqish</button>
         </form>
     </div>
     <div th:if="${enabled}">
-        <p>2 bosqichli tasdiq yoqilgan. Hisobingiz qo'shimcha himoyalangan.</p>
+        <p th:text="${@authMessages.message('auth.ui.mfa.active')}">2 bosqichli tasdiq yoqilgan. Hisobingiz qo'shimcha himoyalangan.</p>
 
-        <p th:if="${required}">
+        <p th:if="${required}" th:text="${@authMessages.message('auth.ui.mfa.required')}">
             Sizning rolingiz uchun 2 bosqichli tasdiqlash majburiy.
         </p>
 
         <div th:unless="${required}">
-            <p>O'chirish uchun joriy parolingizni va 6 xonali kodni kiriting:</p>
+            <p th:text="${@authMessages.message('auth.ui.mfa.disable.help')}">O'chirish uchun joriy parolingizni va 6 xonali kodni kiriting:</p>
 
             <form th:action="@{/profile/security/2fa/disable}" method="post">
-                <input class="pw" type="password" name="password" autocomplete="current-password" placeholder="Joriy parol" required>
+                <input class="pw" type="password" name="password" autocomplete="current-password" placeholder="Joriy parol" th:placeholder="${@authMessages.message('auth.ui.current.password')}" required>
                 <input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
-                <button type="submit">O'chirish</button>
+                <button type="submit" th:text="${@authMessages.message('auth.ui.disable')}">O'chirish</button>
             </form>
         </div>
     </div>

@@ -23,7 +23,7 @@ public class UserContactServiceImpl implements UserContactService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException(
-                        "Foydalanuvchi topilmadi"
+                        AuthMessages.text("auth.error.user.notfound")
                 ));
 
         return new ContactDto(

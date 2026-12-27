@@ -1,5 +1,7 @@
 package uz.pdp.soliqDost.controller.auth;
 
+import uz.pdp.soliqDost.service.auth.AuthMessages;
+
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
@@ -86,7 +88,7 @@ public class TwoFactorController {
         PendingSetup setup = getSetup(session, userId);
 
         if (setup == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Tasdiqlash muddati tugagan. Qayta urinib ko'ring");
+            redirectAttributes.addFlashAttribute("errorMessage", AuthMessages.text("auth.error.mfa.expired"));
 
             return PAGE;
         }
@@ -98,7 +100,7 @@ public class TwoFactorController {
             session.removeAttribute(PENDING_SECRET);
             session.removeAttribute(SETTINGS_ATTEMPTS);
 
-            redirectAttributes.addFlashAttribute("successMessage", "2 bosqichli tasdiq yoqildi");
+            redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.mfa.enabled"));
 
         } catch (BusinessRuleException e) {
 
@@ -116,7 +118,7 @@ public class TwoFactorController {
 
             session.removeAttribute(SETTINGS_ATTEMPTS);
 
-            redirectAttributes.addFlashAttribute("successMessage", "2 bosqichli tasdiq o'chirildi");
+            redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.mfa.disabled"));
 
         } catch (BusinessRuleException e) {
 

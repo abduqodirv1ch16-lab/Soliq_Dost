@@ -36,25 +36,25 @@ public class AuthServiceImpl implements AuthService {
 
         if (email == null && phone == null) {
             throw new BusinessRuleException(
-                    "Email yoki telefon kiritilishi shart"
+                    AuthMessages.text("auth.error.contact.required")
             );
         }
 
         if (userRepository.existsByUsername(username)) {
             throw new BusinessRuleException(
-                    "Bu foydalanuvchi nomi band. Boshqa nom tanlang"
+                    AuthMessages.text("auth.error.username.taken")
             );
         }
 
         if (email != null && userRepository.existsByEmail(email)) {
             throw new BusinessRuleException(
-                    "Bu email bilan hisob allaqachon mavjud"
+                    AuthMessages.text("auth.error.email.taken")
             );
         }
 
         if (phone != null && userRepository.existsByPhone(phone)) {
             throw new BusinessRuleException(
-                    "Bu telefon raqami bilan hisob allaqachon mavjud"
+                    AuthMessages.text("auth.error.phone.taken")
             );
         }
 

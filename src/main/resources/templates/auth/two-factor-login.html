@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tasdiqlash kodi - SoliqDost</title>
+    <title th:text="${@authMessages.message('auth.ui.mfa.code')}">Tasdiqlash kodi - SoliqDost</title>
     <style>
         * { box-sizing: border-box; }
 
@@ -69,19 +69,19 @@
 </head>
 <body>
 <div class="card">
-    <h1>Tasdiqlash kodi</h1>
-    <p>Google Authenticator ilovasidagi 6 xonali kodni kiriting.</p>
+    <h1 th:text="${@authMessages.message('auth.ui.mfa.code')}">Tasdiqlash kodi</h1>
+    <p th:text="${@authMessages.message('auth.ui.mfa.code.help')}">Google Authenticator ilovasidagi 6 xonali kodni kiriting.</p>
 
     <div class="err" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
     <form th:action="@{/auth/2fa}" method="post">
         <input type="text" name="code" inputmode="numeric" maxlength="6"
                autocomplete="one-time-code" placeholder="000000" autofocus required>
-        <button type="submit">Tasdiqlash</button>
+        <button type="submit" th:text="${@authMessages.message('auth.ui.confirm')}">Tasdiqlash</button>
     </form>
 
     <form th:action="@{/auth/2fa/cancel}" method="post">
-        <button type="submit">Bekor qilish</button>
+        <button type="submit" th:text="${@authMessages.message('auth.ui.cancel')}">Bekor qilish</button>
     </form>
 </div>
 </body>

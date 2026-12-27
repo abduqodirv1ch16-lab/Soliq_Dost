@@ -11,7 +11,7 @@ import uz.pdp.soliqDost.exception.NotFoundException;
 import uz.pdp.soliqDost.repository.auth.PasswordResetTokenRepository;
 import uz.pdp.soliqDost.repository.auth.UserRepository;
 import uz.pdp.soliqDost.security.AuditLogService;
-import uz.pdp.soliqDost.service.auth.api.IncorrectCurrentPasswordException;
+import uz.pdp.soliqDost.exception.IncorrectCurrentPasswordException;
 import uz.pdp.soliqDost.service.auth.api.ProfileSecurityService;
 
 import java.nio.charset.StandardCharsets;
@@ -53,14 +53,14 @@ public class ProfileSecurityServiceImpl implements ProfileSecurityService {
     public void changePassword(Long userId, ChangePasswordForm form, String ip) {
 
         User user = userRepository.findByIdForUpdate(userId)
-                .orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+                .orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
 
         if (!user.isEnabled()) {
-            throw new BusinessRuleException("Hisob faol emas");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.account.inactive"));
         }
 
         if (!Objects.equals(form.getNewPassword(), form.getConfirmPassword())) {
-            throw new BusinessRuleException("Yangi parollar bir-biriga mos kelmadi");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.password.mismatch.alt"));
         }
 
         passwordPolicy.validate(form.getNewPassword());
@@ -68,7 +68,7 @@ public class ProfileSecurityServiceImpl implements ProfileSecurityService {
         verifyCurrentPassword(user, form.getCurrentPassword());
 
         if (Objects.equals(form.getCurrentPassword(), form.getNewPassword())) {
-            throw new BusinessRuleException("Yangi parol joriy paroldan farq qilishi kerak");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.password.same"));
         }
 
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));

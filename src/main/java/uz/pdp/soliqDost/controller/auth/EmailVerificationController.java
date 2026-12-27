@@ -1,5 +1,7 @@
 package uz.pdp.soliqDost.controller.auth;
 
+import uz.pdp.soliqDost.service.auth.AuthMessages;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -44,7 +46,7 @@ public class EmailVerificationController {
         Long userId = currentUser.requireId();
 
         try {verificationService.requestVerification(userId);
-            redirectAttributes.addFlashAttribute("successMessage", "Tasdiqlash so'rovi qabul qilindi");
+            redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.email.request"));
         } catch (BusinessRuleException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -68,7 +70,7 @@ public class EmailVerificationController {
         Long userId = currentUser.requireId();
         try {
             verificationService.verifyEmail(userId, token, request.getRemoteAddr());
-            redirectAttributes.addFlashAttribute("successMessage", "Email manzilingiz muvaffaqiyatli tasdiqlandi");
+            redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.email.verified"));
         } catch (BusinessRuleException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz" xmlns:th="http://www.thymeleaf.org">
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mening profilim - SoliqDost</title>
+    <title th:text="${@authMessages.message('auth.ui.profile')}">Mening profilim - SoliqDost</title>
 
     <style>
         * {
@@ -127,7 +127,7 @@
 
 <div class="card">
 
-    <h1>Mening profilim</h1>
+    <h1 th:text="${@authMessages.message('auth.ui.profile')}">Mening profilim</h1>
 
     <div class="success" th:if="${successMessage != null}" th:text="${successMessage}"></div>
 
@@ -138,30 +138,30 @@
         </div>
 
         <div class="field">
-            <label for="username">Foydalanuvchi nomi</label>
+            <label for="username" th:text="${@authMessages.message('auth.ui.username')}">Foydalanuvchi nomi</label>
             <input id="username" type="text" th:value="${profile.username()}" readonly>
         </div>
 
         <div class="field">
-            <label for="fullName">Ism-familiya</label>
+            <label for="fullName" th:text="${@authMessages.message('auth.ui.name')}">Ism-familiya</label>
             <input id="fullName" type="text" th:field="*{fullName}" minlength="3" maxlength="150" required>
-            <p class="error" th:errors="*{fullName}"></p>
+            <p class="error" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'fullName')}"></p>
         </div>
 
         <div class="field">
-            <label for="email">Email</label>
+            <label for="email" th:text="${@authMessages.message('auth.ui.email')}">Email</label>
             <input id="email" type="email" th:field="*{email}" maxlength="255">
-            <p class="error" th:errors="*{email}"></p>
+            <p class="error" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'email')}"></p>
         </div>
 
         <div class="field">
-            <label for="phone">Telefon raqami</label>
+            <label for="phone" th:text="${@authMessages.message('auth.ui.phone.number')}">Telefon raqami</label>
             <input id="phone" type="tel" th:field="*{phone}" maxlength="20">
-            <p class="error" th:errors="*{phone}"></p>
+            <p class="error" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'phone')}"></p>
         </div>
 
         <div class="field">
-            <label for="locale">Til</label>
+            <label for="locale" th:text="${@authMessages.message('auth.ui.language')}">Til</label>
 
             <select id="locale" th:field="*{locale}" required>
                 <option value="uz">O'zbek (lotin)</option>
@@ -169,42 +169,42 @@
                 <option value="ru">Русский</option>
             </select>
 
-            <p class="error" th:errors="*{locale}"></p>
+            <p class="error" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'locale')}"></p>
         </div>
 
         <div class="field">
-            <label for="currentPassword">Joriy parol</label>
+            <label for="currentPassword" th:text="${@authMessages.message('auth.ui.current.password')}">Joriy parol</label>
             <input id="currentPassword" type="password" name="currentPassword" autocomplete="current-password" maxlength="72">
 
-            <p class="help">
+            <p class="help" th:text="${@authMessages.message('auth.ui.profile.contact.help')}">
                 Email yoki telefon raqamini o'zgartirsangiz,
                 joriy parolingizni kiriting.
             </p>
 
-            <p class="error" th:errors="*{currentPassword}"></p>
+            <p class="error" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'currentPassword')}"></p>
         </div>
 
-        <button type="submit">O'zgarishlarni saqlash</button>
+        <button type="submit" th:text="${@authMessages.message('auth.ui.save')}">O'zgarishlarni saqlash</button>
 
     </form>
 
     <hr>
 
-    <h2>Hisob xavfsizligi</h2>
+    <h2 th:text="${@authMessages.message('auth.ui.security')}">Hisob xavfsizligi</h2>
 
-    <p th:if="${profile.email() == null}">
+    <p th:if="${profile.email() == null}" th:text="${@authMessages.message('auth.ui.email.missing')}">
         Email hisobga biriktirilmagan.
     </p>
 
     <p th:if="${profile.email() != null}">
 
-        Email holati:
+        <span th:text="${@authMessages.message('auth.ui.email.status')}">Email holati:</span>
 
-        <strong class="verified" th:if="${profile.emailVerified()}">
+        <strong class="verified" th:if="${profile.emailVerified()}" th:text="${@authMessages.message('auth.ui.verified')}">
             Tasdiqlangan
         </strong>
 
-        <strong class="unverified" th:unless="${profile.emailVerified()}">
+        <strong class="unverified" th:unless="${profile.emailVerified()}" th:text="${@authMessages.message('auth.ui.unverified')}">
             Tasdiqlanmagan
         </strong>
 
@@ -212,32 +212,39 @@
 
     <p>
 
-        Ikki bosqichli tasdiqlash:
+        <span th:text="${@authMessages.message('auth.ui.mfa.status')}">Ikki bosqichli tasdiqlash:</span>
 
-        <strong class="verified" th:if="${profile.mfaEnabled()}">
+        <strong class="verified" th:if="${profile.mfaEnabled()}" th:text="${@authMessages.message('auth.ui.enabled')}">
             Yoqilgan
         </strong>
 
-        <strong class="unverified" th:unless="${profile.mfaEnabled()}">
+        <strong class="unverified" th:unless="${profile.mfaEnabled()}" th:text="${@authMessages.message('auth.ui.disabled')}">
             O'chirilgan
         </strong>
 
     </p>
 
     <div class="links">
-        <a th:href="@{/profile/security}">Hisob xavfsizligi va parolni almashtirish</a>
+        <a th:href="@{/profile/privacy}" th:text="${@authMessages.message('auth.privacy.title')}">Shaxsiy ma'lumotlar va maxfiylik</a>
+        <a th:href="@{/profile/security}" th:text="${@authMessages.message('auth.ui.security.change')}">Hisob xavfsizligi va parolni almashtirish</a>
 
-        <a th:if="${profile.email() != null}" th:href="@{/profile/email}">
+        <a th:if="${profile.email() != null}" th:href="@{/profile/email}" th:text="${@authMessages.message('auth.ui.email.verify')}">
             Emailni tasdiqlash
         </a>
 
-        <a th:href="@{/profile/security/2fa}">
+        <a th:href="@{/profile/security/2fa}" th:text="${@authMessages.message('auth.ui.mfa.settings')}">
             Ikki bosqichli tasdiqlash sozlamalari
         </a>
 
-        <a th:href="@{/}">
+        <a th:href="@{/}" th:text="${@authMessages.message('auth.ui.home.back')}">
             Bosh sahifaga qaytish
         </a>
+
+        <form th:action="@{/auth/logout}" method="post">
+            <button type="submit" th:text="${@authMessages.message('auth.ui.logout')}">
+                Hisobdan chiqish
+            </button>
+        </form>
 
     </div>
 

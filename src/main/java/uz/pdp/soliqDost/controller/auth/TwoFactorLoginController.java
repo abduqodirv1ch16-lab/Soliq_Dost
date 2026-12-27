@@ -1,5 +1,7 @@
 package uz.pdp.soliqDost.controller.auth;
 
+import uz.pdp.soliqDost.service.auth.AuthMessages;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import uz.pdp.soliqDost.service.auth.AuthSessionAudit;
 import uz.pdp.soliqDost.service.auth.AuthUser;
 import uz.pdp.soliqDost.service.auth.AuthUserDetailsService;
 import uz.pdp.soliqDost.service.auth.LoginSuccessHandler;
@@ -45,6 +48,7 @@ public class TwoFactorLoginController {
 
     private final TwoFactorSettingsService settingsService;
     private final AuthUserDetailsService userDetailsService;
+    private final AuthSessionAudit authSessionAudit;
     private final HttpSessionSecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
     private final HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
@@ -55,10 +59,14 @@ public class TwoFactorLoginController {
 
         response.setHeader("Cache-Control", "no-store");
         HttpSession session = request.getSession(false);
-        if (getPending(session) == null) {
+        LoginSuccessHandler.PendingLogin pending = getPending(session);
+        if (pending == null) {
             return "redirect:/auth/login";
         }
 
+        if (!pending.user().isMfaEnabled()) {
+            return "redirect:/auth/2fa/setup";
+        }
         return "auth/two-factor-login";
     }
 
@@ -73,6 +81,10 @@ public class TwoFactorLoginController {
 
         if (pending == null) {
             return "redirect:/auth/login";
+        }
+
+        if (!pending.user().isMfaEnabled()) {
+            return "redirect:/auth/2fa/setup";
         }
 
         synchronized (pending) {
@@ -122,6 +134,7 @@ public class TwoFactorLoginController {
 
             requestCache.removeRequest(request, response);
             request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, Locale.forLanguageTag(freshUser.getLocale()));
+            authSessionAudit.login(freshUser.getId(), request.getRemoteAddr());
             return "redirect:/";
         }
     }
@@ -151,7 +164,7 @@ public class TwoFactorLoginController {
 
         session.setAttribute(LoginSuccessHandler.ATTEMPTS, attempts);
 
-        redirectAttributes.addFlashAttribute("errorMessage", "Kod noto'g'ri, eskirgan yoki avval ishlatilgan");
+        redirectAttributes.addFlashAttribute("errorMessage", AuthMessages.text("auth.error.mfa.code"));
 
         return "redirect:/auth/2fa";
     }

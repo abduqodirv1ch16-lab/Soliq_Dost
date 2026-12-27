@@ -1,5 +1,7 @@
 package uz.pdp.soliqDost.controller.auth;
 
+import uz.pdp.soliqDost.service.auth.AuthMessages;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -38,8 +40,7 @@ public class PasswordResetController {
         passwordResetService.requestReset(form.getEmail());
 
         redirectAttributes.addFlashAttribute("successMessage",
-                "Agar email tiklash uchun mavjud bo'lsa, "
-                        + "sizga havola yuboriladi"
+                AuthMessages.text("auth.success.password.request")
         );
 
         return "redirect:/auth/forgot";
@@ -63,6 +64,8 @@ public class PasswordResetController {
         model.addAttribute("token", token);
 
         if (result.hasErrors()) {
+            form.setPassword(null);
+            form.setConfirmPassword(null);
             return "auth/reset";
         }
 
@@ -70,10 +73,12 @@ public class PasswordResetController {
             passwordResetService.resetPassword(token, form, request.getRemoteAddr());
         } catch (BusinessRuleException e) {
             result.reject("reset.failed", e.getMessage());
+            form.setPassword(null);
+            form.setConfirmPassword(null);
             return "auth/reset";
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "Parolingiz muvaffaqiyatli yangilandi");
+        redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.password.reset"));
         return "redirect:/auth/login";
     }
 

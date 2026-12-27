@@ -93,7 +93,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         if (rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}")) {throw invalidToken();}
 
         if (!Objects.equals(form.getPassword(), form.getConfirmPassword())) {
-            throw new BusinessRuleException("Parollar bir-biriga mos kelmadi");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.password.mismatch"));
         }
 
         passwordPolicy.validate(form.getPassword());
@@ -132,6 +132,6 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     }
 
     private BusinessRuleException invalidToken() {
-        return new BusinessRuleException("Havola yaroqsiz yoki amal qilish muddati tugagan");
+        return new BusinessRuleException(AuthMessages.text("auth.error.reset.token"));
     }
 }

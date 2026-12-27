@@ -1,6 +1,6 @@
-package uz.pdp.soliqDost.service.auth.api;
+package uz.pdp.soliqDost.exception;
 
-import uz.pdp.soliqDost.exception.BusinessRuleException;
+import uz.pdp.soliqDost.service.auth.AuthMessages;
 
 /**
  * Profil orqali parol almashtirilayotganda foydalanuvchi
@@ -16,6 +16,6 @@ import uz.pdp.soliqDost.exception.BusinessRuleException;
 public class IncorrectCurrentPasswordException extends BusinessRuleException {
 
     public IncorrectCurrentPasswordException() {
-        super("Joriy parol noto'g'ri");
+        super(AuthMessages.text("auth.error.password.invalid"));
     }
 }

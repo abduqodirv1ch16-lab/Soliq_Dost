@@ -52,9 +52,9 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     @Transactional(readOnly = true)
     public ProfileDto getProfile(Long userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
         if (!user.isEnabled()) {
-            throw new BusinessRuleException("Hisob faol emas");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.account.inactive"));
         }
 
         return toDto(user);
@@ -63,10 +63,10 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     public ProfileDto updateProfile(Long userId, ProfileForm form, String ip) {
 
-        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException("Foydalanuvchi topilmadi"));
+        User user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new NotFoundException(AuthMessages.text("auth.error.user.notfound")));
 
         if (!user.isEnabled()) {
-            throw new BusinessRuleException("Hisob faol emas");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.account.inactive"));
         }
 
         String fullName = blankToNull(form.getFullName());
@@ -79,15 +79,15 @@ public class ProfileServiceImpl implements ProfileService {
         }
 
         if (fullName == null || fullName.length() < 3 || fullName.length() > 150) {
-            throw new BusinessRuleException("To'liq ism 3 dan 150 gacha belgidan iborat bo'lishi kerak");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.profile.name"));
         }
 
         if (email == null && phone == null) {
-            throw new BusinessRuleException("Email yoki telefon raqami kiritilishi shart");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.contact.required.alt"));
         }
 
         if (locale == null || !SUPPORTED_LOCALES.contains(locale)) {
-            throw new BusinessRuleException("Tanlangan til mavjud emas");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.locale"));
         }
 
         boolean emailChanged = !Objects.equals(user.getEmail(), email);
@@ -98,11 +98,11 @@ public class ProfileServiceImpl implements ProfileService {
         }
 
         if (emailChanged && email != null && userRepository.existsByEmail(email)) {
-            throw new BusinessRuleException("Bu email boshqa hisobda ishlatilmoqda");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.email.in.use"));
         }
 
         if (phoneChanged && phone != null && userRepository.existsByPhone(phone)) {
-            throw new BusinessRuleException("Bu telefon raqami boshqa hisobda ishlatilmoqda");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.phone.in.use"));
         }
 
         boolean profileChanged = !Objects.equals(user.getFullName(), fullName) || emailChanged || phoneChanged || !Objects.equals(user.getLocale(), locale);
@@ -123,7 +123,7 @@ public class ProfileServiceImpl implements ProfileService {
         try {
             userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
-            throw new BusinessRuleException("Profil ma'lumotlarini saqlab bo'lmadi. Email va telefon raqamini tekshiring");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.profile.save"));
         }
 
         if (emailChanged) {
@@ -142,11 +142,11 @@ public class ProfileServiceImpl implements ProfileService {
     private void verifyCurrentPassword(User user, String password) {
 
         if (password == null || password.isBlank()) {
-            throw new BusinessRuleException("Email yoki telefonni o'zgartirish uchun joriy parolingizni kiriting");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.contact.password"));
         }
 
         if (password.getBytes(StandardCharsets.UTF_8).length > 72 || !passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new BusinessRuleException("Joriy parol noto'g'ri");
+            throw new BusinessRuleException(AuthMessages.text("auth.error.password.invalid"));
         }
     }
 

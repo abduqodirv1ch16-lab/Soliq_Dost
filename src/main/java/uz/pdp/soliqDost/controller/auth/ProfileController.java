@@ -1,5 +1,7 @@
 package uz.pdp.soliqDost.controller.auth;
 
+import uz.pdp.soliqDost.service.auth.AuthMessages;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -21,7 +23,7 @@ import uz.pdp.soliqDost.dto.auth.ProfileDto;
 import uz.pdp.soliqDost.dto.auth.ProfileForm;
 import uz.pdp.soliqDost.exception.BusinessRuleException;
 import uz.pdp.soliqDost.security.CurrentUser;
-import uz.pdp.soliqDost.service.auth.api.IncorrectCurrentPasswordException;
+import uz.pdp.soliqDost.exception.IncorrectCurrentPasswordException;
 import uz.pdp.soliqDost.service.auth.api.ProfileSecurityService;
 import uz.pdp.soliqDost.service.auth.api.ProfileService;
 
@@ -85,7 +87,9 @@ public class ProfileController {
         try {
 
             ProfileDto updatedProfile = profileService.updateProfile(userId, form, request.getRemoteAddr());
-            localeResolver.setLocale(request, response, Locale.forLanguageTag(updatedProfile.locale()));
+            Locale selectedLocale = Locale.forLanguageTag(updatedProfile.locale());
+            localeResolver.setLocale(request, response, selectedLocale);
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(selectedLocale);
         } catch (BusinessRuleException e) {
 
             result.reject("profile.update.failed", e.getMessage());
@@ -93,7 +97,7 @@ public class ProfileController {
             model.addAttribute("profile", profileService.getProfile(userId));
             return "auth/profile";
         }
-        redirectAttributes.addFlashAttribute("successMessage", "Profil ma'lumotlari muvaffaqiyatli yangilandi");
+        redirectAttributes.addFlashAttribute("successMessage", AuthMessages.text("auth.success.profile"));
         return "redirect:/profile";
     }
 
@@ -159,7 +163,7 @@ public class ProfileController {
 
         logoutCurrentSession(request, response);
         redirectAttributes.addFlashAttribute("successMessage",
-                "Parolingiz muvaffaqiyatli almashtirildi. Qayta tizimga kiring");
+                AuthMessages.text("auth.success.password.changed"));
         return "redirect:/auth/login";
     }
 
