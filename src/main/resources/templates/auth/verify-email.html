@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title th:text="${@authMessages.message('auth.ui.email.verify')}">Emailni tasdiqlash</title>
+</head>
+
+<body>
+
+<h2 th:text="${@authMessages.message('auth.ui.email.verify.title')}">Email manzilingizni tasdiqlang</h2>
+
+<p th:text="${@authMessages.message('auth.ui.email.verify.help')}">Email manzilingizni tasdiqlash uchun quyidagi tugmani bosing.</p>
+
+<form th:action="@{/profile/email/verify/{token}(token=${token})}" method="post">
+
+    <button type="submit" th:text="${@authMessages.message('auth.ui.email.verify')}">Emailni tasdiqlash</button>
+
+</form>
+
+<a th:href="@{/profile/email}" th:text="${@authMessages.message('auth.ui.back')}">Ortga qaytish</a>
+
+</body>
+</html>

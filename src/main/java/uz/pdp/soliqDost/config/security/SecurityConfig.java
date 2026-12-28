@@ -1,6 +1,5 @@
 package uz.pdp.soliqDost.config.security;
 
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -9,6 +8,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import uz.pdp.soliqDost.service.auth.LoginSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -17,7 +17,7 @@ public class SecurityConfig {
 
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,  LoginSuccessHandler loginSuccessHandler) throws Exception{
 
         http.authorizeHttpRequests(req -> req
                 .requestMatchers("/", "/home").permitAll()
@@ -31,7 +31,7 @@ public class SecurityConfig {
         http.formLogin(form -> form
                 .loginPage("/auth/login")
                 .loginProcessingUrl("/auth/login")
-                .defaultSuccessUrl("/", false)
+                .successHandler(loginSuccessHandler)
                 .failureUrl("/auth/login?error")
                 .permitAll());
 

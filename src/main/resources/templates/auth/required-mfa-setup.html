@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
+<!--/*@thymesVar id="setupForm" type="uz.pdp.soliqDost.dto.auth.RequiredMfaSetupForm"*/-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${@authMessages.message('auth.mfa.setup.title')}">Majburiy ikki bosqichli tasdiqlash</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 32px 16px; background: #f3f5f9; color: #1f2937; font-family: system-ui, sans-serif; }
+        .card { max-width: 480px; margin: auto; padding: 28px; background: white; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+        h1 { font-size: 24px; }
+        img { width: 210px; height: 210px; display: block; margin: 20px auto; }
+        code { overflow-wrap: anywhere; }
+        label { display: block; margin: 14px 0 6px; font-weight: 600; }
+        input, button { width: 100%; padding: 12px; border-radius: 8px; font: inherit; }
+        input { border: 1px solid #cbd5e1; }
+        button { margin-top: 16px; border: 0; background: #2563eb; color: white; cursor: pointer; }
+        .error { color: #b91c1c; font-size: 14px; }
+        .secondary { background: #64748b; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1 th:text="${@authMessages.message('auth.mfa.setup.title')}">Majburiy ikki bosqichli tasdiqlash</h1>
+    <p th:text="${@authMessages.message('auth.mfa.setup.help')}">Hisobingiz uchun 2FA majburiy. Authenticator ilovasida QR kodni skanerlang.</p>
+    <img th:src="${qrCode}" alt="QR">
+    <p><span th:text="${@authMessages.message('auth.mfa.setup.secret')}">Qo'lda kiritish kaliti:</span> <code th:text="${secret}"></code></p>
+    <p class="error" th:if="${errorCode != null}" th:text="${@authMessages.message(errorCode)}"></p>
+    <form th:action="@{/auth/2fa/setup}" th:object="${setupForm}" method="post">
+        <label for="currentPassword" th:text="${@authMessages.message('auth.privacy.password')}">Joriy parol</label>
+        <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" maxlength="72" required>
+        <label for="code" th:text="${@authMessages.message('auth.mfa.setup.code')}">6 raqamli kod</label>
+        <input id="code" name="code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+        <button type="submit" th:text="${@authMessages.message('auth.mfa.setup.button')}">2FA'ni yoqish</button>
+    </form>
+    <form th:action="@{/auth/2fa/cancel}" method="post">
+        <button type="submit" class="secondary" th:text="${@authMessages.message('auth.mfa.setup.cancel')}">Bekor qilish</button>
+    </form>
+</div>
+</body>
+</html>

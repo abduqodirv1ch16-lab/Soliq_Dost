@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title th:text="${@authMessages.message('auth.ui.new.password')}">Yangi parol</title>
+</head>
+
+<body>
+
+<h2 th:text="${@authMessages.message('auth.ui.new.password.title')}">Yangi parol o'rnating</h2>
+
+<form th:action="@{/auth/reset/{token}(token=${token})}" th:object="${form}" method="post">
+
+    <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+
+    <label for="password" th:text="${@authMessages.message('auth.ui.new.password')}">Yangi parol</label>
+
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+
+    <p th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'password')}"></p>
+
+    <label for="confirmPassword" th:text="${@authMessages.message('auth.ui.confirm.password')}">
+        Parolni tasdiqlang
+    </label>
+
+    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+
+    <p th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'confirmPassword')}"></p>
+
+    <button type="submit" th:text="${@authMessages.message('auth.ui.reset.submit')}">Parolni yangilash</button>
+
+</form>
+
+</body>
+</html>
