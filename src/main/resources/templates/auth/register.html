@@ -100,7 +100,7 @@
 
         <div class="field">
             <label for="phone" th:text="${@authMessages.message('auth.ui.phone')}">Telefon</label>
-            <input id="phone" type="text" autocomplete="tel" placeholder="+998 90 123 45 67" th:field="*{phone}"/>
+            <input id="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="+998 90 123 45 67" th:field="*{phone}"/>
             <div class="error" th:if="${#fields.hasErrors('phone')}" th:text="${@authMessages.fieldErrors(#ctx.getVariable('org.springframework.validation.BindingResult.form'), 'phone')}"></div>
         </div>
         <p class="hint" th:text="${@authMessages.message('auth.ui.contact.help')}">Email yoki telefondan kamida bittasini kiriting.</p>

@@ -5,6 +5,7 @@ import uz.pdp.soliqDost.service.auth.AuthMessages;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,10 +16,13 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import uz.pdp.soliqDost.dto.auth.TotpForm;
 import uz.pdp.soliqDost.service.auth.AuthSessionAudit;
 import uz.pdp.soliqDost.service.auth.AuthUser;
 import uz.pdp.soliqDost.service.auth.AuthUserDetailsService;
@@ -55,7 +59,7 @@ public class TwoFactorLoginController {
 
 
     @GetMapping
-    public String page(HttpServletRequest request, HttpServletResponse response) {
+    public String page(HttpServletRequest request, HttpServletResponse response, Model model) {
 
         response.setHeader("Cache-Control", "no-store");
         HttpSession session = request.getSession(false);
@@ -67,11 +71,12 @@ public class TwoFactorLoginController {
         if (!pending.user().isMfaEnabled()) {
             return "redirect:/auth/2fa/setup";
         }
+        model.addAttribute("totpForm", new TotpForm());
         return "auth/two-factor-login";
     }
 
     @PostMapping
-    public String verify(@RequestParam("code") String code, HttpServletRequest request, HttpServletResponse response, RedirectAttributes redirectAttributes) {
+    public String verify(@Valid @ModelAttribute("totpForm") TotpForm form, BindingResult result, HttpServletRequest request, HttpServletResponse response, RedirectAttributes redirectAttributes) {
 
         response.setHeader("Cache-Control", "no-store");
 
@@ -92,8 +97,14 @@ public class TwoFactorLoginController {
                 return "redirect:/auth/login";
             }
 
+            // Noto'g'ri format ham mavjud urinishlar hisoblagichiga qo'shiladi.
+            // @Valid xatosi bo'lsa TOTP service chaqirilmaydi.
+            if (result.hasErrors()) {
+                return handleFailure(session, redirectAttributes);
+            }
+
             AuthUser user = pending.user();
-            boolean valid = settingsService.verifyLoginCode(user.getId(), code.trim(), user.getPassword());
+            boolean valid = settingsService.verifyLoginCode(user.getId(), form.getCode(), user.getPassword());
 
             if (!valid) {
                 return handleFailure(session, redirectAttributes);

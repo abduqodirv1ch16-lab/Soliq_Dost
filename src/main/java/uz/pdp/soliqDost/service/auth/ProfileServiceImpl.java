@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import uz.pdp.soliqDost.domain.entity.auth.User;
 import uz.pdp.soliqDost.dto.auth.ProfileDto;
 import uz.pdp.soliqDost.dto.auth.ProfileForm;
+import uz.pdp.soliqDost.dto.auth.PhoneNumberFormat;
 import uz.pdp.soliqDost.exception.BusinessRuleException;
 import uz.pdp.soliqDost.exception.NotFoundException;
 import uz.pdp.soliqDost.repository.auth.EmailVerificationTokenRepository;
@@ -80,6 +81,11 @@ public class ProfileServiceImpl implements ProfileService {
 
         if (fullName == null || fullName.length() < 3 || fullName.length() > 150) {
             throw new BusinessRuleException(AuthMessages.text("auth.error.profile.name"));
+        }
+
+        // Formani chetlab o'tgan service chaqiruvlarida ham telefon formati tekshiriladi.
+        if (!PhoneNumberFormat.isValid(phone)) {
+            throw new BusinessRuleException(AuthMessages.text("auth.error.phone.format"));
         }
 
         if (email == null && phone == null) {

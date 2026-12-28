@@ -2,6 +2,7 @@ package uz.pdp.soliqDost.dto.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +27,8 @@ public class RegisterForm {
     @Size(max = 255, groups = Format.class, message = "Email 255 belgidan oshmasligi kerak")
     private String email;
 
-    @Size(max = 20, groups = Format.class, message = "Telefon raqami 20 belgidan oshmasligi kerak")
+    @Size(max = PhoneNumberFormat.MAX_LENGTH, groups = Format.class, message = "Telefon raqami 20 belgidan oshmasligi kerak")
+    @Pattern(regexp = PhoneNumberFormat.REGEXP, groups = Format.class, message = "Telefon raqami noto'g'ri formatda")
     private String phone;
 
     @NotBlank(groups = Required.class, message = "Parol kiritilishi shart")
