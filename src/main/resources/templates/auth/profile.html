@@ -225,6 +225,8 @@
     </p>
 
     <div class="links">
+        <a th:if="${@accountantNavigation.isOwner()}" th:href="@{/accountant/access}" th:text="${@authMessages.message('auth.accountant.access.title')}">Buxgalter ruxsatlari</a>
+        <a th:if="${@accountantNavigation.isAccountant()}" th:href="@{/accountant/clients}" th:text="${@authMessages.message('auth.accountant.clients.title')}">Mijozlarim</a>
         <a th:href="@{/profile/privacy}" th:text="${@authMessages.message('auth.privacy.title')}">Shaxsiy ma'lumotlar va maxfiylik</a>
         <a th:href="@{/profile/security}" th:text="${@authMessages.message('auth.ui.security.change')}">Hisob xavfsizligi va parolni almashtirish</a>
 

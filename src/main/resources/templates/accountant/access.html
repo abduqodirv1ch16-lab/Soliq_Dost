@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
+<!--/*@thymesVar id="grantForm" type="uz.pdp.soliqDost.dto.accountant.GrantAccessForm"*/-->
+<!--/*@thymesVar id="businesses" type="java.util.List<uz.pdp.soliqDost.dto.accountant.AccountantBusinessDto>"*/-->
+<!--/*@thymesVar id="accesses" type="java.util.List<uz.pdp.soliqDost.dto.accountant.AccountantAccessDto>"*/-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${@authMessages.message('auth.accountant.access.title')}">Buxgalter ruxsatlari - SoliqDost</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 32px 16px; background: #f3f5f9; color: #1f2937; font-family: system-ui, sans-serif; }
+        main { max-width: 920px; margin: auto; }
+        .card { background: white; border-radius: 14px; padding: 28px; margin: 0 0 20px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+        h1 { margin: 0 0 14px; font-size: 27px; }
+        h2 { margin: 0 0 18px; font-size: 20px; }
+        p { line-height: 1.5; }
+        label { display: block; font-weight: 600; margin: 16px 0 6px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+        button { border: 0; border-radius: 8px; background: #2563eb; color: white; padding: 11px 16px; font: inherit; cursor: pointer; }
+        button.danger { background: #b91c1c; }
+        .grant { margin-top: 16px; }
+        .muted { color: #64748b; font-size: 14px; }
+        .error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; }
+        .success { background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; }
+        .field-error { color: #b91c1c; font-size: 14px; }
+        .table-wrap { overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f8fafc; font-weight: 600; }
+        .links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 22px; }
+        a { color: #2563eb; text-decoration: none; }
+    </style>
+</head>
+<body>
+<main>
+    <section class="card">
+        <h1 th:text="${@authMessages.message('auth.accountant.access.title')}">Buxgalter ruxsatlari</h1>
+        <p class="muted" th:text="${@authMessages.message('auth.accountant.access.help')}">Buxgalterga o'z biznesingiz uchun ruxsat bering.</p>
+
+        <p class="success" role="status" th:if="${successMessage}" th:text="${successMessage}"></p>
+        <p class="error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <p th:if="${#lists.isEmpty(businesses)}" th:text="${@authMessages.message('auth.accountant.no.businesses')}">Sizda hali biznes mavjud emas.</p>
+
+        <form th:unless="${#lists.isEmpty(businesses)}" th:action="@{/accountant/access/grant}" method="post">
+            <label for="businessId" th:text="${@authMessages.message('auth.accountant.business')}">Biznes</label>
+            <select id="businessId" name="businessId" required>
+                <option value="" th:text="${@authMessages.message('auth.accountant.choose.business')}">Biznesni tanlang</option>
+                <option th:each="business : ${businesses}" th:value="${business.id()}" th:text="${business.name()}"
+                        th:selected="${business.id() == grantForm.businessId}"></option>
+            </select>
+            <p class="field-error" th:if="${businessError != null and !businessError.isEmpty()}" th:text="${businessError}"></p>
+
+            <label for="accountantUsername" th:text="${@authMessages.message('auth.accountant.username')}">Buxgalterning foydalanuvchi nomi</label>
+            <input id="accountantUsername" name="accountantUsername" type="text" maxlength="100"
+                   th:value="${grantForm.accountantUsername}" autocomplete="off" required>
+            <p class="field-error" th:if="${accountantError != null and !accountantError.isEmpty()}" th:text="${accountantError}"></p>
+
+            <button type="submit" class="grant" th:text="${@authMessages.message('auth.accountant.grant')}">Ruxsat berish</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 th:text="${@authMessages.message('auth.accountant.active.accesses')}">Faol ruxsatlar</h2>
+        <p th:if="${#lists.isEmpty(accesses)}" th:text="${@authMessages.message('auth.accountant.no.accesses')}">Faol ruxsatlar mavjud emas.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(accesses)}">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col" th:text="${@authMessages.message('auth.accountant.business')}">Biznes</th>
+                    <th scope="col" th:text="${@authMessages.message('auth.accountant.username')}">Buxgalter</th>
+                    <th scope="col" th:text="${@authMessages.message('auth.accountant.granted.at')}">Berilgan vaqt (UTC)</th>
+                    <th scope="col" th:text="${@authMessages.message('auth.accountant.actions')}">Amal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${accesses}">
+                    <td th:text="${item.businessName()}"></td>
+                    <td th:text="${item.accountantUsername()}"></td>
+                    <td th:text="${item.grantedAt()}"></td>
+                    <td>
+                        <form th:action="@{/accountant/access/{id}/revoke(id=${item.id()})}" method="post">
+                            <button type="submit" class="danger" th:text="${@authMessages.message('auth.accountant.revoke')}">Ruxsatni bekor qilish</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="links">
+            <a th:href="@{/profile}" th:text="${@authMessages.message('auth.privacy.back')}">Profilga qaytish</a>
+            <a th:href="@{/}" th:text="${@authMessages.message('auth.ui.home.back')}">Bosh sahifaga qaytish</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
