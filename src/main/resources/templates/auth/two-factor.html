@@ -104,7 +104,7 @@
 
     </style>
 </head>
-<body>
+<body th:with="codeLabel=${@authMessages.message('auth.ui.mfa.code')}, passwordLabel=${@authMessages.message('auth.ui.current.password')}">
 <div class="card">
     <h1 th:text="${@authMessages.message('auth.ui.mfa.short')}">2 bosqichli tasdiq</h1>
 
@@ -118,9 +118,9 @@
         <div class="secret" th:text="${secret}"></div>
 
         <p th:text="${@authMessages.message('auth.ui.mfa.enter')}">2. Joriy parolingizni va ilovadagi 6 xonali kodni kiriting:</p>
-        <form th:action="@{/profile/security/2fa/enable}" method="post">
-            <input class="pw" type="password" name="password" autocomplete="current-password" placeholder="Joriy parol" th:placeholder="${@authMessages.message('auth.ui.current.password')}" required>
-            <input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+        <form th:action="@{/profile/security/2fa/enable}" th:object="${mfaForm}" method="post">
+            <input class="pw" type="password" name="password" autocomplete="current-password" maxlength="72" th:aria-label="${passwordLabel}" placeholder="Joriy parol" th:placeholder="${@authMessages.message('auth.ui.current.password')}" required>
+            <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" th:aria-label="${codeLabel}" autocomplete="one-time-code" placeholder="000000" required>
             <button type="submit" th:text="${@authMessages.message('auth.ui.enable')}">Yoqish</button>
         </form>
     </div>
@@ -134,9 +134,9 @@
         <div th:unless="${required}">
             <p th:text="${@authMessages.message('auth.ui.mfa.disable.help')}">O'chirish uchun joriy parolingizni va 6 xonali kodni kiriting:</p>
 
-            <form th:action="@{/profile/security/2fa/disable}" method="post">
-                <input class="pw" type="password" name="password" autocomplete="current-password" placeholder="Joriy parol" th:placeholder="${@authMessages.message('auth.ui.current.password')}" required>
-                <input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+            <form th:action="@{/profile/security/2fa/disable}" th:object="${mfaForm}" method="post">
+                <input class="pw" type="password" name="password" autocomplete="current-password" maxlength="72" th:aria-label="${passwordLabel}" placeholder="Joriy parol" th:placeholder="${@authMessages.message('auth.ui.current.password')}" required>
+                <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" th:aria-label="${codeLabel}" autocomplete="one-time-code" placeholder="000000" required>
                 <button type="submit" th:text="${@authMessages.message('auth.ui.disable')}">O'chirish</button>
             </form>
         </div>

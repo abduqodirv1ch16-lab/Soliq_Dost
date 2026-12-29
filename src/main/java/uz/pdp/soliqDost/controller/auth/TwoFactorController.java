@@ -4,15 +4,18 @@ import uz.pdp.soliqDost.service.auth.AuthMessages;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import uz.pdp.soliqDost.dto.auth.MfaSettingsForm;
 import uz.pdp.soliqDost.exception.BusinessRuleException;
 import uz.pdp.soliqDost.security.CurrentUser;
 import uz.pdp.soliqDost.service.auth.api.TwoFactorService;
@@ -60,6 +63,7 @@ public class TwoFactorController {
 
         boolean enabled = settingsService.isEnabled(userId);
 
+        model.addAttribute("mfaForm", new MfaSettingsForm());
         model.addAttribute("enabled", enabled);
         model.addAttribute("required", settingsService.isRequired(userId));
 
@@ -82,7 +86,7 @@ public class TwoFactorController {
     }
 
     @PostMapping("/enable")
-    public String enable(@RequestParam("code") String code, @RequestParam("password") String password, HttpSession session, RedirectAttributes redirectAttributes) {
+    public String enable(@Valid @ModelAttribute("mfaForm") MfaSettingsForm form, BindingResult result, HttpSession session, RedirectAttributes redirectAttributes) {
 
         Long userId = currentUser.requireId();
         PendingSetup setup = getSetup(session, userId);
@@ -93,9 +97,14 @@ public class TwoFactorController {
             return PAGE;
         }
 
+        // Noto'g'ri formatdagi forma service'ga uzatilmaydi, ammo urinish hisoblanadi.
+        if (result.hasErrors()) {
+            return handleFailure(session, redirectAttributes, AuthMessages.text("auth.mfa.setup.invalid"));
+        }
+
         try {
 
-            settingsService.enable(userId, setup.secret(), code.trim(), password);
+            settingsService.enable(userId, setup.secret(), form.getCode(), form.getPassword());
 
             session.removeAttribute(PENDING_SECRET);
             session.removeAttribute(SETTINGS_ATTEMPTS);
@@ -111,10 +120,14 @@ public class TwoFactorController {
     }
 
     @PostMapping("/disable")
-    public String disable(@RequestParam("password") String password, @RequestParam("code") String code, HttpSession session, RedirectAttributes redirectAttributes) {
+    public String disable(@Valid @ModelAttribute("mfaForm") MfaSettingsForm form, BindingResult result, HttpSession session, RedirectAttributes redirectAttributes) {
+
+        if (result.hasErrors()) {
+            return handleFailure(session, redirectAttributes, AuthMessages.text("auth.mfa.setup.invalid"));
+        }
 
         try {
-            settingsService.disable(currentUser.requireId(), password, code.trim());
+            settingsService.disable(currentUser.requireId(), form.getPassword(), form.getCode());
 
             session.removeAttribute(SETTINGS_ATTEMPTS);
 

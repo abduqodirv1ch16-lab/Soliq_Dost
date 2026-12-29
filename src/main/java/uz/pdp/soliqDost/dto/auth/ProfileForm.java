@@ -29,7 +29,8 @@ public class ProfileForm {
     @Size(max = 255, message = "Email juda uzun")
     private String email;
 
-    @Size(max = 20, message = "Telefon raqami juda uzun")
+    @Size(max = PhoneNumberFormat.MAX_LENGTH, message = "Telefon raqami juda uzun")
+    @Pattern(regexp = PhoneNumberFormat.REGEXP, message = "Telefon raqami noto'g'ri formatda")
     private String phone;
 
     @NotBlank(message = "Til tanlanishi shart")

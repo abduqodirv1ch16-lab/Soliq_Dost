@@ -67,15 +67,15 @@
         a { display: inline-block; margin-top: 16px; font-size: 14px; color: #2563eb; }
     </style>
 </head>
-<body>
+<body th:with="codeLabel=${@authMessages.message('auth.ui.mfa.code')}">
 <div class="card">
     <h1 th:text="${@authMessages.message('auth.ui.mfa.code')}">Tasdiqlash kodi</h1>
     <p th:text="${@authMessages.message('auth.ui.mfa.code.help')}">Google Authenticator ilovasidagi 6 xonali kodni kiriting.</p>
 
     <div class="err" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-    <form th:action="@{/auth/2fa}" method="post">
-        <input type="text" name="code" inputmode="numeric" maxlength="6"
+    <form th:action="@{/auth/2fa}" th:object="${totpForm}" method="post">
+        <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" th:aria-label="${codeLabel}"
                autocomplete="one-time-code" placeholder="000000" autofocus required>
         <button type="submit" th:text="${@authMessages.message('auth.ui.confirm')}">Tasdiqlash</button>
     </form>

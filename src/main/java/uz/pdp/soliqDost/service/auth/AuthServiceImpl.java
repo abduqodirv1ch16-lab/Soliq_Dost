@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.pdp.soliqDost.domain.entity.auth.User;
 import uz.pdp.soliqDost.dto.auth.RegisterForm;
+import uz.pdp.soliqDost.dto.auth.PhoneNumberFormat;
 import uz.pdp.soliqDost.exception.BusinessRuleException;
 import uz.pdp.soliqDost.repository.auth.UserRepository;
 import uz.pdp.soliqDost.service.auth.api.AuthService;
@@ -32,6 +33,11 @@ public class AuthServiceImpl implements AuthService {
 
         if (email != null) {
             email = email.toLowerCase(Locale.ROOT);
+        }
+
+        // Formani chetlab o'tgan service chaqiruvlarida ham telefon formati tekshiriladi.
+        if (!PhoneNumberFormat.isValid(phone)) {
+            throw new BusinessRuleException(AuthMessages.text("auth.error.phone.format"));
         }
 
         if (email == null && phone == null) {
