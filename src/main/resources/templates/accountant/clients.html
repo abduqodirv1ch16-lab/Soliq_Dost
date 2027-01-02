@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag()}">
+<!--/*@thymesVar id="clients" type="java.util.List<uz.pdp.soliqDost.dto.accountant.AccountantClientDto>"*/-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${@authMessages.message('auth.accountant.clients.title')}">Mijozlarim - SoliqDost</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 32px 16px; background: #f3f5f9; color: #1f2937; font-family: system-ui, sans-serif; }
+        main { max-width: 920px; margin: auto; }
+        .card { background: white; border-radius: 14px; padding: 28px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+        h1 { margin: 0 0 14px; font-size: 27px; }
+        p { line-height: 1.5; }
+        .muted { color: #64748b; font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 22px; }
+        .client { border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; }
+        .client h2 { font-size: 19px; margin: 0 0 14px; overflow-wrap: anywhere; }
+        .client a { display: inline-block; padding: 10px 16px; border-radius: 8px; color: white; background: #2563eb; }
+        .links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 24px; }
+        a { color: #2563eb; text-decoration: none; }
+    </style>
+</head>
+<body>
+<main class="card">
+    <h1 th:text="${@authMessages.message('auth.accountant.clients.title')}">Mijozlarim</h1>
+    <p class="muted" th:text="${@authMessages.message('auth.accountant.clients.help')}">Faqat tadbirkor sizga ruxsat bergan bizneslar ko'rsatiladi.</p>
+
+    <p th:if="${#lists.isEmpty(clients)}" th:text="${@authMessages.message('auth.accountant.no.clients')}">Hozircha sizga ruxsat berilgan bizneslar mavjud emas.</p>
+
+    <div class="grid" th:unless="${#lists.isEmpty(clients)}">
+        <article class="client" th:each="client : ${clients}">
+            <h2 th:text="${client.businessName()}"></h2>
+            <p class="muted">
+                <span th:text="${@authMessages.message('auth.accountant.granted.at')}">Berilgan vaqt (UTC)</span>:
+                <span th:text="${client.grantedAt()}"></span>
+            </p>
+            <!-- Daftar service'i ayni businessId uchun BusinessAccessChecker orqali qayta tekshiradi. -->
+            <a th:href="@{/ledger(businessId=${client.businessId()})}" th:text="${@authMessages.message('auth.accountant.open.ledger')}">Daftarni ochish</a>
+        </article>
+    </div>
+
+    <div class="links">
+        <a th:href="@{/profile}" th:text="${@authMessages.message('auth.privacy.back')}">Profilga qaytish</a>
+        <a th:href="@{/}" th:text="${@authMessages.message('auth.ui.home.back')}">Bosh sahifaga qaytish</a>
+    </div>
+</main>
+</body>
+</html>
